@@ -1,8 +1,6 @@
 # desafio-backend-frameworks
 
-Repositório do desafio prático da Unidade I — Arquitetura em Camadas e Classificação por Linguagem.
-
-Dois projetos back-end implementados com arquitetura MVC para o cadastro de usuários:
+Atividade prática da Unidade I sobre Arquitetura em Camadas. A ideia foi criar o mesmo projeto de cadastro de usuários duas vezes, cada um num framework diferente, pra comparar como cada um lida com a organização do código.
 
 - `/node-express` — Node.js com Express
 - `/java-springboot` — Java com Spring Boot
@@ -38,9 +36,9 @@ desafio-backend-frameworks/
 
 ---
 
-## Endpoints disponíveis (ambos os projetos)
+## Endpoints (os dois projetos têm os mesmos)
 
-| Método | Rota           | Descrição               |
+| Método | Rota           | O que faz               |
 |--------|----------------|-------------------------|
 | GET    | /usuarios      | Lista todos os usuários |
 | GET    | /usuarios/{id} | Busca usuário por ID    |
@@ -50,101 +48,81 @@ desafio-backend-frameworks/
 
 ---
 
-## Explicação da Arquitetura em Camadas (MVC)
+## Como as camadas se comunicam
 
-Ambos os projetos seguem o padrão MVC, onde cada camada tem uma responsabilidade bem definida:
+Os dois projetos seguem o padrão MVC. Na prática, o fluxo funciona assim:
 
-### Model
-Representa a entidade `User` e suas regras de validação. É aqui que os dados são estruturados — campos obrigatórios, formato do e-mail, tamanho mínimo de senha. O Model não sabe nada sobre requisições HTTP ou interface; ele só conhece o dado.
-
-### Controller
-Recebe as requisições HTTP, extrai os dados necessários e decide o que fazer com eles. Não executa a lógica de negócio diretamente — delega para o Model (no Express) ou para o Service (no Spring Boot). Também é responsável por montar a resposta HTTP correta.
-
-### Routes / Service
-No Express, a camada de `routes` define os endpoints e conecta as URLs ao Controller correto. No Spring Boot, essa responsabilidade é assumida pelas anotações (`@GetMapping`, `@PostMapping` etc.) diretamente no Controller, e a camada `Service` surge para isolar a lógica de negócio — tornando o código ainda mais organizado.
-
-### Fluxo de uma requisição
 ```
 Requisição HTTP
      ↓
   Routes (Express) / @RequestMapping (Spring)
      ↓
-  Controller → valida entrada e coordena
+  Controller → decide o que fazer com a requisição
      ↓
-  Service / Model → aplica regras de negócio
+  Service / Model → cuida dos dados e regras de negócio
      ↓
   Resposta HTTP
 ```
 
----
+**Model** — é onde fica a estrutura do usuário (nome, e-mail, senha) e as validações. Não sabe nada sobre HTTP, só conhece o dado em si.
 
-## Comparação entre Node.js/Express e Java/Spring Boot
+**Controller** — recebe a requisição, checa o básico e repassa pro Model ou Service. Também monta a resposta (200, 404, 409...).
 
-### Facilidade de configuração inicial
-
-O **Node.js com Express** é extremamente simples de iniciar. Com apenas `npm init` e `npm install express`, o servidor já está funcional em poucos minutos. Não há geração de código, XML ou configurações obrigatórias — o desenvolvedor parte do zero e adiciona apenas o que precisa.
-
-O **Spring Boot** exige um pouco mais de cerimônia na largada. A forma recomendada é usar o [Spring Initializr](https://start.spring.io), que gera a estrutura base do projeto com o `pom.xml` já configurado. Apesar disso, o Spring Boot eliminou grande parte da complexidade que existia no Spring tradicional, tornando a inicialização bastante acessível.
-
-**Vantagem:** Node.js/Express para quem quer subir rápido; Spring Boot para quem quer uma base sólida já estruturada.
+**Routes / Service** — no Express, as rotas só ligam a URL ao controller certo. No Spring Boot não tem uma pasta de rotas separada, isso é feito com anotações direto no controller (`@GetMapping`, etc.). O Service aparece lá pra isolar melhor a lógica de negócio.
 
 ---
 
-### Verbosidade do código
+## Comparação entre os dois frameworks
 
-O Express é **minimalista por natureza**. Um controller inteiro pode ter poucas linhas, sem anotações, sem tipagem obrigatória e sem estrutura imposta. Isso dá liberdade, mas também exige disciplina do desenvolvedor para manter a organização.
+### Configuração inicial
 
-O Spring Boot é **mais verboso**, especialmente em Java. As classes precisam de anotações (`@RestController`, `@Service`, `@Autowired`), getters/setters explícitos e tipagem forte em tudo. Em compensação, essa verbosidade traz previsibilidade: qualquer desenvolvedor Java consegue entender um projeto Spring Boot sem muito esforço, pois as convenções são bem estabelecidas.
+O Express foi bem mais rápido de subir. Basicamente `npm init`, instala o express e já tá rodando. Não tem estrutura obrigatória, você monta do jeito que quiser — o que é bom e ruim ao mesmo tempo.
 
-**Vantagem:** Express para projetos menores ou protótipos; Spring Boot para equipes maiores que se beneficiam da padronização.
+O Spring Boot já vem com mais coisa "pronta". Usei o [Spring Initializr](https://start.spring.io) pra gerar o projeto base, o que ajudou bastante. Mas até entender onde colocar cada arquivo e como as anotações funcionam, levou um tempo a mais.
+
+---
+
+### Verbosidade
+
+Essa diferença é bem visível. No Express, um controller simples tem umas 30 linhas. No Spring Boot, a mesma coisa facilmente passa de 60, por causa das anotações, getters/setters, tipagem obrigatória em tudo...
+
+Não acho que um é melhor que o outro nesse ponto — o Java ser mais verboso também significa que o código fica mais explícito e previsível. Mas pra quem tá começando, o Express é bem menos intimidador.
 
 ---
 
 ### Gestão de dependências
 
-O **npm** (Node.js) é ágil e tem o maior ecossistema de pacotes do mundo. O `package.json` é simples de entender e manter. A desvantagem é que a liberdade de escolher tudo manualmente pode gerar inconsistências em projetos maiores.
-
-O **Maven** (Spring Boot) usa o `pom.xml`, que é mais verboso que o `package.json`, mas oferece um gerenciamento de dependências robusto e maduro. O Spring Boot Starter simplifica muito: em vez de adicionar 5 bibliotecas separadas, basta incluir um `spring-boot-starter-web` e todas as dependências necessárias chegam juntas.
-
-**Vantagem:** npm para agilidade; Maven/Spring Boot Starters para projetos corporativos que precisam de controle e estabilidade.
+O `package.json` do Node é simples de ler e mexer. O `pom.xml` do Maven assusta um pouco no começo, mas os Spring Starters ajudam muito: em vez de adicionar várias dependências na mão, você coloca um `spring-boot-starter-web` e ele já puxa tudo que precisa.
 
 ---
 
-### Resumo comparativo
+### Resumo
 
-| Critério                     | Node.js / Express       | Java / Spring Boot         |
-|------------------------------|-------------------------|----------------------------|
-| Configuração inicial         | Muito simples           | Simples (com Initializr)   |
-| Verbosidade                  | Baixa                   | Alta                       |
-| Tipagem                      | Dinâmica (opcional)     | Estática (obrigatória)     |
-| Gestão de dependências       | npm / package.json      | Maven / pom.xml            |
-| Curva de aprendizado         | Suave                   | Moderada                   |
-| Uso ideal                    | APIs rápidas, startups  | Sistemas corporativos      |
-| Performance                  | Alta (I/O não-bloqueante) | Alta (JVM otimizada)     |
+| Critério               | Node.js / Express        | Java / Spring Boot       |
+|------------------------|--------------------------|--------------------------|
+| Configuração inicial   | Muito simples            | Requer mais setup        |
+| Verbosidade            | Baixa                    | Alta                     |
+| Tipagem                | Dinâmica                 | Estática                 |
+| Dependências           | npm / package.json       | Maven / pom.xml          |
+| Curva de aprendizado   | Suave                    | Moderada                 |
+
+No geral, o Express é melhor pra quem quer ir rápido ou tá aprendendo. O Spring Boot compensa a complexidade inicial quando o projeto cresce — a estrutura mais rígida ajuda a manter tudo organizado em equipe.
 
 ---
 
-## Como executar
+## Como rodar
 
-### Node.js / Express
+**Node.js / Express**
 ```bash
 cd node-express
 npm install
 npm start
-# Servidor em http://localhost:3000
+# http://localhost:3000
 ```
 
-### Java / Spring Boot
+**Java / Spring Boot**
 ```bash
 cd java-springboot
 ./mvnw spring-boot:run
-# Servidor em http://localhost:8080
+# http://localhost:8080
 ```
-
----
-
-## Tecnologias utilizadas
-
-- Node.js + Express 4
-- Java 17 + Spring Boot 3
-- Arquitetura MVC
